@@ -1,0 +1,41 @@
+name = "flatness"
+version = "0.1.0"
+defaultTargets = ["Flatness"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.32.0"
+
+[[lean_lib]]
+name = "Flatness"
+
+[[lean_lib]]
+name = "OAI"
+srcDir = "vendor/mahler"
+globs = ["OAI.Analysis.Mahler.+"]
+leanOptions = {autoImplicit = false}
+
+[[lean_lib]]
+name = "CslibFrontier"
+srcDir = "vendor/cslib"
+globs = ["CslibFrontier.+"]
+
+[[lean_lib]]
+name = "TS"
+srcDir = "vendor/qe"
+roots = ["TS", "TSBridge"]
+globs = ["TS.+", "TSBridge"]
+leanOptions = {autoImplicit = false}
+
+[[lean_lib]]
+name = "CConvexGromov"
+srcDir = "vendor/catlin"
+globs = ["CConvexGromov.+"]
+leanOptions = {autoImplicit = false, relaxedAutoImplicit = false}
+
+[[lean_lib]]
+name = "Catlin"
+srcDir = "vendor/catlin"
+globs = ["Catlin.+"]
+leanOptions = {autoImplicit = false, relaxedAutoImplicit = false}

@@ -1,0 +1,1127 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=25mm,bottom=24mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype}
+\usepackage[scaled=.90]{helvet}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{133C50}
+\definecolor{link}{HTML}{08695F}
+\usepackage[colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+  pdftitle={Two flatness bounds by Euclidean estimates},
+  pdfsubject={Orders of growth for subspace flatness and lattice width},
+  pdfkeywords={Flatness Conjecture, Subspace Flatness Conjecture, geometry of numbers, covering radius, Lean 4}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Two flatness bounds by Euclidean estimates}
+\fancyhead[R]{\small\sffamily\color{ink}Research draft}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\inter}{\operatorname{int}}
+\newcommand{\Flt}{\operatorname{Flt}}
+\newcommand{\heading}[1]{\section[#1]{\color{ink}#1}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\bp}{\bar\partial}
+\newcommand{\lead}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\newcommand{\Vol}{\operatorname{Vol}}
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink} Two flatness bounds by Euclidean estimates\par}
+\vspace{.45em}
+{\small\sffamily Research draft \quad 13 December 2026 \quad Awaiting independent review}
+\end{center}
+
+\begin{abstract}
+We give a proof of the bounds $C_{\mathrm{KL}}(n)=\Theta(\log(2n))$
+and $\Flt(n)=\Theta(n)$ for arbitrary convex bodies and full-rank
+lattices. We track how the integrability threshold of a product of Laurent
+polynomials changes as we add factors. At each step a lattice
+projection supplies monomials, and a weighted estimate for one
+scalar $\bp$ equation bounds the number of Taylor conditions.
+We formalize the resulting projection inequality and both orders
+of growth in Lean~4.
+\end{abstract}
+
+\heading{Introduction}
+An axis-parallel rectangle of height less than one can have
+arbitrarily large area, yet its $\ZZ^2$-translates leave gaps
+between consecutive rows. Projecting onto the vertical axis
+detects the gaps. In higher dimensions every
+projection onto a subspace in which the projected lattice is discrete
+gives a necessary volume condition for covering. How much dilation
+suffices once all these conditions hold?
+
+The \emph{Subspace Flatness Conjecture}, stated by Dadush and
+attributed to Kannan and Lov\'asz \cite[Conjecture 1]{RR}, asks
+whether a factor of order $\log(2n)$ suffices in dimension $n$.
+A simplex already requires a factor of $H_n$, the $n$th harmonic
+number. The \emph{Flatness Conjecture} asks whether every convex
+body whose interior misses the lattice has lattice width $O(n)$.
+A narrow direction is useful in integer programming because it
+bounds the number of parallel lattice hyperplanes that can meet
+the body.
+
+Letwin, Reis and Rothvoss \cite[Corollaries 1.3 and 1.4]{LRR}
+obtain bounds of order $(\log(2n))^{3/2}$ and $n\sqrt{\log(2n)}$,
+respectively. Their proof sums projection bounds over geometrically
+decreasing dimensions. We prove both conjectured orders by keeping
+a separate volume bound for each dimension. A single inequality
+then gives a harmonic sum for covering and a sum of $n$ uniformly
+bounded terms for width.
+
+\lead{Notation and main result}
+Let $\Lambda\subseteq\RR^n$ be a full-rank lattice, $n\ge1$, with
+dual $\Lambda^*$, and let $K\subseteq\RR^n$ be compact and convex
+with nonempty interior. Write
+\[
+ \mu(\Lambda,K)=\min\{r\ge0:\Lambda+rK=\RR^n\},\qquad
+ w_\Lambda(K)=\min_{\lambda^*\in\Lambda^*\setminus\{0\}}
+                         \max_{x,y\in K}\langle\lambda^*,x-y\rangle .
+\]
+Following Letwin, Reis and Rothvoss \cite[\S1.1]{LRR}, write
+$\Pi_W$ for orthogonal projection and consider nonzero subspaces
+$W$ for which $\Pi_W\Lambda$ is a lattice. For $d=\dim W$ define
+\[
+ R_W(\Lambda,K)=
+ \left(\frac{\det(\Pi_W\Lambda)}{\Vol_d(\Pi_W K)}\right)^{1/d},
+ \qquad R_d=\sup_{\dim W=d}R_W(\Lambda,K),\qquad
+ R_*=\sup_W R_W(\Lambda,K).
+\]
+Here $\det$ denotes covolume and $\Vol_d$ denotes $d$-dimensional
+Lebesgue measure. The subspace flatness constant $C_{\KL}(n)$ is
+the supremum of $\mu(\Lambda,K)/R_*$ in dimension $n$. The flatness
+constant $\Flt(n)$ is the supremum of $w_\Lambda(K)$ subject to
+$\inter(K)\cap\Lambda=\varnothing$.
+
+\begin{theorem}\label{thm:all}
+For all such pairs, with $H_n=\sum_{i=1}^n1/i$,
+\begin{equation}\label{main}
+ \boxed{\displaystyle
+ R_*\le\mu(\Lambda,K)\le3\mathrm e^2\sum_{i=1}^n
+                \max_{i\le d\le n}\frac{R_d}{(d!)^{1/d}} .}
+\end{equation}
+Consequently
+\[
+ H_n\le C_{\KL}(n)\le3\mathrm e^3 H_n,\qquad
+ n\le\Flt(n)\le (24\mathrm e^2/\pi)n .
+\]
+\end{theorem}
+
+\lead{Projection and attainment}
+Translating the body preserves the covering property at any given
+radius. After centering, a small ball inside the body gives a finite
+covering radius since a lattice has a bounded fundamental cell.
+For a sequence of feasible radii converging to the infimum, fix any
+target point. Compactness leaves only finitely many possible lattice
+translates at that point. Passing to a constant subsequence and using
+closedness shows that the infimum is attained. The minimum defining
+the width exists as well, since the width in direction $v$ is bounded
+below by a positive multiple of $\|v\|_2$.
+
+A projection of a covering is a covering. Integration over a fundamental
+domain in $W$ gives $\mu(\Lambda,K)\ge R_W(\Lambda,K)$. For the upper
+bound, each summand in \eqref{main} is at most $\mathrm e R_*/i$ since
+$(d!)^{1/d}\ge d/\mathrm e$. This gives the order asked for in
+\cite[Conjecture 1]{RR}. For width we instead bound every summand
+by the same multiple of $1/w_\Lambda(K)$.
+
+\lead{Width comparison}
+Fix $W$, put $\Gamma=\Pi_W\Lambda$, $Q=\Pi_W K$, $U=Q-Q$ and
+$w=w_\Lambda(K)$. Since $\Gamma^*=\Lambda^*\cap W$, the interior of
+$wU^\circ$ misses every nonzero point of $\Gamma^*$.
+Indeed, the support function $h_U(v)=\max_{u\in U}\langle v,u\rangle$
+is at least $w$ on those points. Write $U^\circ=\{v:h_U(v)\le1\}$.
+Minkowski's convex body theorem applied to $tU^\circ$ for $0<t<w$
+and passage to $t=w$, the symmetric volume product estimate
+\cite[Corollary 1.6]{Kup}, and a difference body estimate give
+\[
+ \Vol_d(U^\circ)\le(2/w)^d/\det\Gamma,\qquad
+ \Vol_d(U)\Vol_d(U^\circ)\ge\pi^d/d!,\qquad
+ \Vol_d(U)\le4^d\Vol_d(Q).
+\]
+For the middle inequality, the factor multiplying $\pi^d/d!$ in
+the cited corollary is at least $4/\pi$. For the last one, integrate
+$f(z)=\Vol_d\{y\in Q:y+z\in Q\}$. Fubini gives $\int f=\Vol_d(Q)^2$.
+For $z=(a-b)/2$ with $a,b\in Q$, all $y=(b+x)/2$ with $x\in Q$
+are counted. Thus $f\ge2^{-d}\Vol_d(Q)$ throughout $U/2$, proving
+the estimate. Combining the three inequalities gives
+\[
+ \frac{\pi^d}{d!}\le 4^d\Vol_d(Q)\frac{(2/w)^d}{\det\Gamma}.
+\]
+Thus $R_d/(d!)^{1/d}\le8/(\pi w)$. If $\mu(\Lambda,K)<1$,
+a translate of $rK$ with $\mu(\Lambda,K)<r<1$ lies in $\inter(K)$
+and meets $\Lambda$. The bound $\mu(\Lambda,K)w\le(24\mathrm e^2/\pi)n$ from \eqref{main} now proves the width claim.
+
+\lead{Integral coordinates}
+Choose a basis matrix $B$ of $\Lambda$ and translate $B^{-1}K$ to
+a body $P$ containing zero in its interior. Expressing $\Pi_W B$
+in a basis of $\Pi_W\Lambda$ gives a surjection
+$q:\ZZ^n\twoheadrightarrow\ZZ^d$. With the same letter for its
+real extension, we have
+\begin{equation}\label{dictionary}
+ \Vol_d(qP)=\Vol_d(\Pi_W K)/\det(\Pi_W\Lambda)=R_W(\Lambda,K)^{-d}.
+\end{equation}
+Conversely a surjection $q$ gives $W=B^{-\top}(\ker q)^\perp$, since
+$q B^{-1}$ and $\Pi_W$ have the same kernel. In particular the ratios
+are finite, as can also be seen by projecting an inscribed ball and
+using $\det(qq^\top)\ge1$. Explicitly, the image of the ball of
+radius $r$ has volume $\Vol_d(B_2^d)r^d\sqrt{\det(qq^\top)}$
+by singular value decomposition. The determinant is a positive integer.
+If $P=B^{-1}K-a$ and the original body was hollow, the translate
+$a+\inter(P)$ misses $\ZZ^n$. We keep this translate when using
+the width conclusion.
+
+\lead{Matching orders}
+The simplex of Kannan and Lov\'asz \cite[p.~3]{RR} realizes the
+harmonic lower bound. Take $\Lambda=\ZZ^n$ and
+$K=\operatorname{conv}(0,e_1,2e_2,\ldots,ne_n)$.
+Any $q$ has $d$ independent integral columns with indices
+$i_1<\cdots<i_d$. Their image simplex has volume at least
+$\prod_j i_j/d!\ge1$, since the selected minor is a nonzero integer.
+For the lower bound on the volume of the unit simplex alone one can
+sort the coordinates of a point in the unit cube. Successive differences
+starting at zero belong to the simplex. The $d!$ inverse maps are
+permutations of a triangular map with determinant one and cover the cube.
+The first $d$ coordinates give equality,
+so $R_*=1$. Taking fractional parts minimizes $\sum_i x_i/i$ over
+nonnegative representatives. Letting the fractions approach one
+gives $\mu=H_n$. For $\Flt(n)$ the simplex
+$\operatorname{conv}(0,ne_1,\ldots,ne_n)$ has width $n$ and no
+interior integer point. Indeed, an interior integer point would have
+$n$ strictly positive integral coordinates with sum less than $n$.
+Every nonzero integral functional changes by at least $n$ on some edge
+from the origin, with equality in a coordinate direction.
+
+\lead{Proof idea}
+We will construct Laurent polynomials $F_j$ supported on
+$m_jP\cap\ZZ^n$ and positive numbers $s_j$. We track the local
+integrability of $\prod_j |F_j|^{-2s_j/m_j}$ while adding factors.
+At each step $d$ independent variables remain. A single rank-$d$
+projection gives enough monomials for the next step. Once $d=0$,
+a Fourier coefficient yields an integer point in every translate
+of $(\sum_j s_j)P$. The projections chosen at successive steps
+need not be nested. We bound each $s_j$ by the decrease in a
+single real parameter times a factor depending on the current
+dimension $d$. If the parameter decreases through any part of
+$(i-1,i]$ while adding a factor, then $d\ge i$. This accounts for the maximum over
+$d\ge i$ in \eqref{main}.
+The approach is motivated by the descent in \cite{GL} and the use
+of monomials for flatness in \cite{AI}. We prove the analytic steps
+directly.
+
+\lead{How to read the proof}
+The two quantities to compare are the dimension of the Laurent span
+after imposing the relations already found and the number of Taylor
+conditions on that span. Section~\ref{sec:jets} bounds the second
+quantity using Euclidean division, while Section~\ref{sec:rank} bounds
+the first using a single lattice quotient. Section~\ref{sec:move}
+allows a change of point when the second estimate is too expensive.
+The linear algebra and the summation can be read together in
+Section~\ref{sec:sum}. Section~\ref{sec:fourier} converts the final
+weight to covering. Appendix~C states exactly which steps have been
+checked in Lean.
+
+\heading{Local integrability and the cost of vanishing}\label{sec:threshold}
+Work on $T=(\CC^*)^n$. We use two elementary facts about the weights.
+Appendix~\ref{app:fubini} treats real powers by successive integration.
+Appendix~\ref{app:estimate} derives the following estimate by Euclidean
+integration by parts. Write $D=\bp$ for alternating differentiation
+in the $\bar z_i$ variables. With a weight $\varphi$ built from
+nonnegative multiples of logarithms of polynomial norms by addition
+and maxima, a closed $(0,1)$-form $a$ on $\CC^k$ admits a solution
+$Du=a$ satisfying
+\begin{equation}\label{L2}
+ \int |u|^2 e^{-\varphi}(1+\|z\|_2^2)^{-\epsilon}dV
+ \le \epsilon^{-1}\int |a|^2 e^{-\varphi}
+                    (1+\|z\|_2^2)^{2-\epsilon}dV
+\end{equation}
+for $0<\epsilon\le1$ when the right side is finite. The same appendix
+gives the variant used on a ball times $\CC$.
+A locally square integrable distributional solution of $Du=0$ in
+degree zero is holomorphic, by mollification and the mean value bound.
+
+Write $\mathcal R=\CC[z_1,\ldots,z_n]$ and
+$\mathfrak m_x=\{h\in\mathcal R:h(x)=0\}$. All statements here
+are local at $x\in T$. Weights are nonnegative linear combinations
+of $\log\|F\|_2$ for nonzero polynomial tuples $F$. Laurent powers
+can be cleared by a monomial, changing the weight by a locally bounded
+function. We may shrink the neighborhood and subtract constants so
+each logarithm is nonpositive. Write
+\[
+ \psi\in\mathcal D_x \quad\Longleftrightarrow\quad
+ e^{-2\psi}\text{ is locally integrable at }x,\qquad
+ \psi\in\overline{\mathcal D}_x \quad\Longleftrightarrow\quad
+ \lambda\psi\in\mathcal D_x\quad(0<\lambda<1).
+\]
+For any fixed list of factors the integrable exponents form an open
+convex polyhedron, also allowing signed powers. Its closure is given by
+the second condition. This and two locality facts are proved by
+one-variable integration in Appendix~\ref{app:fubini}. The maximum in the next lemma is tested by the same integral definition.
+We use the polyhedral description only for linear combinations of
+the fixed logarithms. In particular
+the neighborhood for the second condition can be chosen independently
+of $\lambda$. A strict convex combination of an interior point and a
+point of the closure is interior.
+
+\begin{lemma}[Splitting a maximum]\label{lem:max}
+For logarithmic weights $\psi,u,v$, if $\psi+\max(u,v)\in\overline{\mathcal D}_x$,
+then for some $0\le a\le1$ we have
+$\psi+a u+(1-a)v\in\overline{\mathcal D}_x$.
+\end{lemma}
+\begin{proof}
+Fix $0<\lambda<1$ and a small ball about $x$ on which
+$e^{-2\lambda(\psi+\max(u,v))}$ is integrable. Clear Laurent powers locally and adjust constants so $u,v\le0$. On the product with $\CC$ put
+\[
+       \Psi(z,t)=\lambda\psi(z)+
+             \max\{\lambda u(z)+N\log|t|,\lambda v(z)\},\qquad N=1,2,\ldots .
+\]
+Use a smooth cutoff $\chi(t)$ equal to one near $1$, supported in
+$|t-1|<1/2$. On a slightly smaller ball times $\CC$ apply \eqref{L2} with $\epsilon=1$ to $\bp\chi$
+with weight $2\Psi+2\log|t-1|$. The derivative is supported away
+from $0$ and $1$, so the right hand side is finite. The solution
+vanishes on $t=1$ by holomorphy there and the factor $|t-1|^{-2}$.
+Subtracting it from $\chi$ gives a holomorphic $H$ with $H(z,1)=1$ and
+\[
+             \int |H|^2e^{-2\Psi}(1+|t|^2)^{-2}\,dV(z,t)<\infty .
+\]
+Here the estimate for the solution follows from
+$|t-1|^2\le 2(1+|t|^2)$, and the cutoff itself has finite norm.
+
+For almost every $z$ the circle means in $t$ force all powers above
+$N$ to vanish, by integration at infinity. Thus
+$H=\sum_{k=0}^N h_k(z)t^k$. For some $k$, $h_k(x)\ne0$. Integrate
+that term on $R/2\le |t|\le R$ with $R=e^{\lambda(v-u)/N}$.
+The maximum there equals $\lambda v$. Since
+$R^2/(1+R^2)^2\ge e^{-2\lambda|u-v|/N}/4$, division by a local
+positive lower bound for $|h_k|$ gives
+\[
+ \int_{\text{near }x}
+ \exp\!\left(-2\lambda\left[\psi+(k/N)u+(1-k/N)v+|u-v|/N\right]\right)dV
+ <\infty .
+\]
+Since $u,v\le0$, replacing $|u-v|$ by $-u-v$ decreases the integrand.
+Let $N\to\infty$ and $\lambda\uparrow1$ along a sequence with $k/N\to a$.
+Closedness in the fixed finite list of exponents proves the claim.
+\end{proof}
+
+\lead{The zero threshold ideal}
+Fix $\psi\in\overline{\mathcal D}_x$ and define
+\[
+ c_x(\psi;u)=\sup\{s\ge0:\psi+s u\in\overline{\mathcal D}_x\},
+ \quad \tau=c_x(\psi;\log r),\qquad r=\|z-x\|_2,
+\]
+\[
+ \mathfrak p=\{0\}\cup
+   \{h\in\mathcal R\setminus\{0\}:c_x(\psi;\log|h|)=0\}.
+\]
+A finite endpoint is included. For $u=\log|h|$ with $h\ne0$,
+one can also see attainment directly. If the endpoint $c$ is positive
+and $0<a<1$, choose an admissible $b$ with $ac<b\le c$. Test
+$\psi+b u$ at the contraction $t=ac/b$. Then $a\le t<1$ and
+\[
+ a(\psi+cu)=t(\psi+bu)-(t-a)\psi .
+\]
+The last term is bounded below locally, so the left side passes the
+integrability test. The case $c=0$ follows from the starting condition.
+All comparisons here can ignore the zero set of a nonzero polynomial.
+Indeed, viewed as a polynomial in one variable, it specializes to the
+zero polynomial in the other variables at only finitely many values
+of that variable. Induction and Fubini give nullity.
+
+We show that $\mathfrak p$ is a prime ideal contained in
+$\mathfrak m_x$. Multiplication by a polynomial preserves the
+zero threshold. For a sum, $\log|h+k|\le\max(\log|h|,\log|k|)+O(1)$
+and Lemma~\ref{lem:max} would give positive threshold to at least
+one summand if the sum had positive threshold. If both factors have
+positive threshold, convexity gives positive threshold to their product.
+The log norm of a tuple equals the maximum of the log norms of two
+subtuples up to a bounded term. Iterating the lemma shows that any
+nonzero tuple from $\mathfrak p$ has
+zero threshold for the log of its norm. Adding logarithmic factors with nonnegative coefficients while
+staying in the closed region can only enlarge $\mathfrak p$.
+
+\begin{lemma}[Cost of a cut]\label{lem:cost}
+For nonzero $h\in\mathfrak m_x^l+\mathfrak p$ and $s,t\ge0$ we have
+\begin{equation}\label{cut}
+ \psi+s\log|h|+t\log r\in\overline{\mathcal D}_x
+                    \quad\Longrightarrow\quad sl+t\le\tau .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $h=h_0+k$ with $h_0\in\mathfrak m_x^l$ and $k\in\mathfrak p$.
+Replace $\log|h|$ by the upper bound $\max(l\log r,\log|k|)+O(1)$.
+If $s>0$ and $k\ne0$, Lemma~\ref{lem:max} forces the coefficient of
+$\log|k|$ in the mixture to vanish, since its threshold is zero even
+without $t\log r$. The other cases follow directly.
+\end{proof}
+
+
+\heading{Finding a point with fewer tangent directions}\label{sec:move}
+For the next lemma let $\mathfrak p\ne0$. Then $\psi\notin\mathcal D_x$
+by openness. Choose polynomial generators $H=(H_1,\ldots,H_b)$ of
+$\mathfrak p$ and put $v=\log\|H\|_2$. Finite generation follows by taking generators of the leading monomial ideal for
+a graded monomial order and using polynomial division. The minimal
+exponents of a monomial ideal are finite, since every infinite
+sequence in $\mathbb N^n$ has a coordinatewise nondecreasing
+subsequence.
+
+\begin{lemma}\label{lem:expose}
+For some $L>0$ and all sufficiently small $a>0$ the weights
+\[
+                    \Theta_a=(1-a)\psi+La v
+\]
+belong to $\overline{\mathcal D}_x\setminus\mathcal D_x$. Moreover
+\begin{equation}\label{ideal}
+   \mathfrak p=\{h\in\mathcal R:|h|^2 e^{-2\Theta_a}
+                          \text{ is locally integrable at }x\}.
+\end{equation}
+For any polynomial $b\notin\mathfrak p$ there are points $y$
+arbitrarily close to $x$ such that $b(y)\ne0$,
+$\psi\in\overline{\mathcal D}_y$ and
+$\mathfrak p\subseteq\mathfrak p_y(\psi)$.
+\end{lemma}
+\begin{proof}
+The largest $s$ with $(1-a)\psi+sv\in\overline{\mathcal D}_x$
+is zero at $a=0$. It is finite since $H(x)=0$, and positive for
+$a>0$ small by openness. By the finite linear inequalities of
+Appendix~\ref{app:fubini} it equals $La$ on a short interval starting
+at zero. More explicitly, each inequality bounding $s$ from above gives an
+affine function of $a$. Their minimum is continuous from the right and
+zero at zero. For small positive $a$ it is the least of the lines through
+zero, with strictly positive slope by openness. The endpoint is never
+interior. Take $La<1$.
+Then $|H_j|^2e^{-2\Theta_a}\le C e^{-2(1-a)\psi}$ locally, so
+the right side of \eqref{ideal} contains $\mathfrak p$.
+
+Suppose a polynomial $b$ on the right has positive threshold $t>0$
+(reduce $t$ if needed). The exponent vector of
+$\Theta_a-\log|b|$ is interior and that of $\psi+t\log|b|$ belongs
+to the closure. Combining them with weights $t/(1+t)$ and $1/(1+t)$
+would put $\Theta_{at/(1+t)}$ in the interior, a contradiction.
+
+For the last assertion take $a$ small enough that $2a$ is still in
+the interval. In one neighborhood of $x$, both $\psi$ and $\Theta_{2a}$
+are in the closed region at every point and the $H_j$ pass the
+integrability test in \eqref{ideal}. This uses the common neighborhood
+property in Appendix~\ref{app:fubini}. If $e^{-2\Theta_a}$ were integrable
+near every point of a smaller neighborhood where $b\ne0$, the damping
+assertion of that appendix would give $b^N$ on the right of
+\eqref{ideal} for some $N$. This contradicts primality.
+Choose $y$ where $b(y)\ne0$ and $e^{-2\Theta_a}$ fails to be integrable.
+At $y$ no $\Theta_c$ with $0\le c<a$ is interior, by interpolation
+with $\Theta_{2a}$. The preceding cancellation argument for each
+$H_j$ now gives zero threshold at $y$.
+\end{proof}
+
+\lead{Dimension and the choice of a point}
+Denote by $d$ the largest number of algebraically independent
+coordinates in the fraction field of $\mathcal R/\mathfrak p$.
+The remaining finitely many coordinates are algebraic over the chosen
+ones, so this field is a finite extension of a rational function field
+in $d$ variables. In particular, the same maximum is obtained if
+arbitrary polynomial classes are allowed. To see this directly, use a
+basis over the rational function field. Products of length at most $k$
+from any fixed list of classes have, after clearing one common
+denominator to the power $k$, coordinates of degree $O(1+k)$.
+Their span over $\CC$ has dimension $O((1+k)^d)$. A family of $d+1$
+algebraically independent classes would give $\binom{k+d+1}{d+1}$
+independent products.
+
+A strict enlargement of the prime decreases $d$. Indeed lift
+independent coordinates from the smaller quotient ring and adjoin
+a polynomial in the new prime outside the old one. A polynomial
+relation, after cancelling its lowest power of that polynomial and
+reducing modulo the new prime, would contradict independence.
+
+We keep an integer $d\le E\le n$ such that $n-E$ polynomials of
+$\mathfrak p$ have independent gradients at the current point.
+Initially $E=n$. When the prime grows at a fixed point we keep $E$
+unchanged, since the same gradients still work.
+
+If $0<d<E$, we may change the point and reset $E$ to the old $d$.
+Indeed choose $d$ independent coordinates. For every other coordinate,
+clear denominators in its minimal polynomial over those $d$.
+The resulting $n-d$ polynomials belong to $\mathfrak p$.
+Their gradient rows on the remaining coordinates form a diagonal
+minor $b$ nonzero modulo $\mathfrak p$, by separability in
+characteristic zero. Use Lemma~\ref{lem:expose} to get $b(y)\ne0$.
+The new prime contains the old one, so these gradients work at $y$.
+This changes none of the factors of $\psi$ and the new dimension
+is at most the old $d$.
+
+\heading{How many Taylor conditions are needed?}\label{sec:jets}
+At the next step we want high order of vanishing modulo $\mathfrak p$.
+Only $d$ linear forms will be needed for the division. We allow
+a remainder of degree $2d$ in the other variables, so that every
+error term is square integrable in ordinary Euclidean coordinates.
+
+\begin{proposition}\label{prop:jets}
+If $d>0$, then $\tau\le d$ and, for $l\ge1$,
+\begin{equation}\label{jetbound}
+ \dim_\CC\mathcal R/(\mathfrak p+\mathfrak m_x^l)
+       \le \binom{E+d}{2d}\binom{l+d-1}{d}.
+\end{equation}
+If $d=0$ then $\mathfrak p=\mathfrak m_x$ and $\tau=0$.
+\end{proposition}
+\begin{proof}
+When $d=0$ the coordinates are algebraic over $\CC$, hence constant
+modulo $\mathfrak p$, and the tuple $z-x$ has zero threshold.
+For $\mathfrak p=0$ we have $d=E=n$ and the claims follow by
+Taylor expansion and integration of $r^{-2t}$.
+Assume henceforth $0<d<n$.
+
+\lead{Choosing $d$ linear forms}
+Use translated coordinates $\zeta=z-x$. Let $J$ be the homogeneous
+ideal of lowest homogeneous parts of members of $\mathfrak p$, meaning
+the ideal generated by these parts. The dimension through degree $k$
+modulo $J$ is $O((1+k)^d)$. Indeed it equals
+$\dim\mathcal R/(\mathfrak p+\mathfrak m_x^{k+1})$ by filtering by
+degree of vanishing. In each degree $j$, a homogeneous polynomial maps
+to zero in the $j$th layer precisely when it agrees modulo
+$\mathfrak m_x^{j+1}$ with an element of $\mathfrak p$ of order at
+least $j$. These kernels are the graded pieces of $J$, since a
+homogeneous multiple of a lowest part is itself the lowest part of
+the corresponding product. The total through degree $k$ is bounded by
+the dimension of the polynomials of degree at most $k$ modulo $\mathfrak p$. To see the
+growth bound, fix a basis containing $1$ of the finite field extension
+of the rational function field in the $d$ independent coordinates.
+Represent multiplication by the coordinates by matrices in this basis.
+Clearing a common denominator to the power $k$ leaves entries of
+degree $O(1+k)$ in $d$ variables.
+
+Eliminate the $n-E$ independent linear relations just recorded. Among the remaining
+$E$ variables we can choose $d$ linear forms $w=(w_1,\dots,w_d)$,
+independent modulo those relations, such that all sufficiently high
+degrees lie in $J+(w)$. Indeed, whenever more than $d$ variables
+remain, the growth bound forces a homogeneous relation among them.
+By a linear change it can be made monic in the last variable. This
+bounds the powers of that variable needed over the ring in the others.
+Continue until $d$ variables remain. The quotient modulo these last
+variables is finite dimensional, as claimed.
+
+Writing every monomial of some fixed degree $N$ as a homogeneous
+combination and restoring the higher terms of the elements of
+$\mathfrak p$ gives on a small ball
+\begin{equation}\label{cone}
+ r^N\le C\big(\|w\|_2 r^{N-1}+\|H\|_2\big).
+\end{equation}
+In fact the discarded terms are $O(r^{N+1})$ and can be absorbed.
+Thus $r\le C'\max(\|w\|_2,\|H\|_2^{1/N})$.
+By Lemma~\ref{lem:max}, since $H$ has zero threshold,
+$\psi+\tau\log\|w\|_2\in\overline{\mathcal D}_x$.
+Integration in $d$ independent coordinates implies $\tau\le d$.
+
+\lead{Division near the nonintegrable set}
+Fix $\Theta=\Theta_a$ from Lemma~\ref{lem:expose}. On a sufficiently
+small cone $\|w\|_2\le 2c r$ we have $\|H\|_2\ge c' r^N$ by
+\eqref{cone}. For every $\alpha>0$, on this cone locally at $x$,
+\begin{equation}\label{damp}
+                  r^\alpha e^{-2\Theta}\quad\text{is integrable}.
+\end{equation}
+Indeed $\|H\|_2^2e^{-2(1+\nu)\Theta}$ is integrable for some $\nu>0$
+by \eqref{ideal} and openness. Interpolate with
+$e^{-2(1-\epsilon)\Theta}$, giving arbitrarily small positive powers
+of $\|H\|_2$ as $\epsilon\downarrow0$. Use the lower bound on the cone.
+
+Let $h\in\mathfrak m_x^{2d+1}$. We show for every $l$ that
+\begin{equation}\label{division}
+              h\in (w)+\mathfrak p+\mathfrak m_x^l .
+\end{equation}
+Use a compactly supported $C^2$ function $g$ which equals $h$
+near $x$ in the cone $\|w\|_2\le cr$ and vanishes outside
+$\|w\|_2\le 2cr$. To construct it, multiply $h$ by a smooth cutoff
+in $\|w\|_2^2/r^2$ and a radial cutoff in $r^2$ supported in the
+ball where \eqref{damp} holds. A derivative of order $j\le2$ of
+the angular cutoff is $O(r^{-j})$. Since $h$ vanishes to order
+$2d+1\ge3$, the product extends by zero at $x$ with two continuous
+derivatives, and $|\bp g|=O(r^{2d})$.
+
+\lead{One scalar equation}
+Put $M=2l(n+1)+1$ and extend $\Theta$ using its polynomial factors
+on $\CC^n$. Apply \eqref{L2} with $\epsilon=1$ to $\bp g$ and
+\[
+ \varphi=2\Theta+(2d+1)\log\max\{\|w\|_2,r^M\}.
+\]
+Near $x$, the derivative is supported where $cr\le\|w\|_2\le 2cr$.
+Thus $|\bp g|^2e^{-\varphi}\le C r^{2d-1}e^{-2\Theta}$ there.
+Away from $x$ on the support, the maximum is bounded below and
+\eqref{damp} again gives integrability. Take a solution $u$ of
+$\bp u=\bp g$ with the stated bound.
+
+The entire function $Q=g-u$ is a polynomial. Indeed, outside a
+compact set it is square integrable with weight
+$(1+\|z\|_2^2)^{-A}$ for some $A$, since $\varphi$ grows at most
+logarithmically from above. Orthogonality of Taylor monomials on
+balls rules out every term of degree greater than $A$. Near $x$
+both $u$ and $g$ are square integrable with weight $e^{-2\Theta}$,
+by the estimate for $u$ and \eqref{damp} for $g$. Hence
+$Q\in\mathfrak p$ by \eqref{ideal}.
+
+\lead{Recovering the Taylor coefficients}
+It remains to show $h-Q\in(w)+\mathfrak m_x^l$. Complete $w$ to
+linear coordinates $(w,v)$ centered at $x$. If the restriction of
+$h-Q$ to $w=0$ has a nonzero term of degree less than $l$, choose a
+direction $y\ne0$ where its lowest homogeneous part is nonzero.
+Then $|(h-Q)(0,ty)|\ge b t^l$ for some $b>0$ and all small $t>0$.
+By local Lipschitz continuity, the lower bound with $b/2$ holds on
+\[
+             \|w\|_2<a t^M,\qquad \|v-ty\|_2<a t^l
+\]
+for a sufficiently small fixed $a>0$. On this set $r$ is comparable
+to $t$, so $g=h$ and $\max\{\|w\|_2,r^M\}\le C t^M$.
+Also $e^{-2\Theta}$ is bounded below by a positive constant. The
+contribution of this set to the left side of \eqref{L2} is at least
+\[
+ C' t^{2l}\,t^{2Md+2l(n-d)}\,t^{-M(2d+1)}
+     = C' t^{2l(n-d+1)-M}.
+\]
+This tends to infinity, contradicting the finite norm of $u=g-Q$.
+The restriction therefore vanishes to order at least $l$, which
+proves \eqref{division}.
+
+In the quotient by $\mathfrak p+\mathfrak m_x^l+(w)$, the maximal
+ideal has $(2d+1)$st power zero by \eqref{division}. Modulo its square
+it is generated by at most $E-d$ elements, since the $d$ forms $w_i$
+are independent modulo the chosen $n-E$ linear relations. Products of
+these generators span successive powers modulo the next power.
+Counting monomials of degree at most $2d$ gives dimension at most
+$\binom{E+d}{2d}$. Now filter $\mathcal R/(\mathfrak p+\mathfrak m_x^l)$
+by powers of $(w)$. Its $j$th layer is generated over the first
+quotient by $\binom{j+d-1}{d-1}$ monomials of degree $j$.
+Sum for $0\le j<l$ to get \eqref{jetbound}.
+\end{proof}
+
+\heading{A single projection suffices at each step}\label{sec:rank}
+Write $D_{\mathfrak p}(A)$ for the dimension of the span of the
+monomials $z^u$, $u\in A\subseteq\ZZ^n$, in the fraction field of
+$\mathcal R/\mathfrak p$. The coordinates are nonzero there since
+$x\in T$, so negative powers are allowed.
+
+\begin{lemma}\label{lem:proj}
+For each current prime of dimension $d>0$ there is a surjection
+$q:\ZZ^n\twoheadrightarrow\ZZ^d$ with
+$D_{\mathfrak p}(A)\ge\#q(A)$ for every finite $A$. In particular,
+\begin{equation}\label{available}
+ \liminf_{m\to\infty}
+ \frac{D_{\mathfrak p}(mP\cap\ZZ^n)}{m^d}\ge R_d^{-d}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Reorder the coordinates so the first $d$ are independent, denoted by
+$y_1,\ldots,y_d$. Over $\CC(y_1,\ldots,y_d)$ the field is a finite
+extension. In a fixed basis, multiplication by the $n$ coordinates
+gives commuting invertible matrices $A_i(y)$ of rational functions,
+the first $d$ being $y_i$ times the identity.
+
+Choose real $a_1,\ldots,a_d$ independent over $\mathbb Q$ and specialize
+$y_i=e^{t a_i}$. Every nonzero polynomial in $y$ has a unique
+dominant term as $t\to\infty$. Thus for all sufficiently large $t$
+the matrices and their inverses are defined and their norms are
+bounded by $e^{O(t)}$. Choose a common eigenvector over $\CC$,
+by successively restricting to invariant eigenspaces.
+Its eigenvalues $z_i(t)$ are nonzero and satisfy every relation in
+$\mathfrak p$, by applying the corresponding matrix identity.
+Take a subsequence along which
+\[
+           \omega_i=\lim_{t\to\infty}t^{-1}\log |z_i(t)|
+\]
+exists for every $i$. The first $d$ limits are the $a_i$. The rational
+rank of all limits is exactly $d$. Otherwise $d+1$ coordinates with
+rationally independent limits would satisfy a nonzero polynomial
+relation in which one term dominates all the others.
+
+The image of $u\mapsto\langle\omega,u\rangle$ on $\ZZ^n$ is a
+finitely generated torsion-free group of rank $d$. Choose a basis of
+this group to obtain $q$. The corresponding map $\lambda:\ZZ^d\to\RR$
+is injective and $\langle\omega,u\rangle=\lambda(q u)$.
+The points $z(t)$ yield linear evaluations on the span of the Laurent
+monomials modulo $\mathfrak p$. Indeed, any relation on the span can be
+cleared of negative powers and then holds at those points. If
+$\lambda(qu)<\lambda(qv)$ then
+\[
+ \frac1t\log\left|z(t)^u/z(t)^v\right|
+      \longrightarrow\lambda(qu)-\lambda(qv)<0 .
+\]
+Thus the ratio tends to zero. Dividing a putative relation by the
+monomial of largest weight among its nonzero terms forces its coefficient
+to vanish whenever all weights are distinct. Selecting one exponent per image gives
+linearly independent monomials modulo $\mathfrak p$, again by unique
+dominance. This proves the first assertion.
+
+\lead{Rounding in a fixed quotient}
+For $x\in\RR^n$, write $x=\lfloor x\rfloor+u$ coordinatewise, with
+$u\in[0,1)^n$. The vectors $k=\lfloor qu\rfloor$ run through a finite
+set. Fix an integral lift $b_k$ of each one by surjectivity. Then
+\[
+ z=\lfloor x\rfloor+b_k,\qquad qz=\lfloor qx\rfloor,\qquad
+ \|z-x\|_2=\|b_k-u\|_2\le C_q .
+\]
+The second identity uses the integrality of $q\lfloor x\rfloor$.
+Fix $0<\rho<1$. Once $(1-\rho)mP$ contains the ball of radius
+$C_q$, every $x\in\rho mP$ has $z\in mP$ by convexity.
+Consequently $\rho m qP$ is covered by the unit cubes based at
+$q(mP\cap\ZZ^n)$. For all sufficiently large $m$ we have
+\[
+ D_{\mathfrak p}(mP\cap\ZZ^n)
+ \ \ge\ \#q(mP\cap\ZZ^n)
+ \ \ge\ (\rho m)^d\Vol_d(qP)\ \ge\ (\rho m/R_d)^d .
+\]
+The last inequality uses \eqref{dictionary}. Let $\rho$ increase to one
+after taking the lower limit to obtain \eqref{available}.
+\end{proof}
+
+\heading{Summing the costs}\label{sec:sum}
+Start at any $x\in T$ with $\psi=0$, $\mathfrak p=0$ and
+$d=E=\tau=n$. Keep $\psi\in\overline{\mathcal D}_x$. Define
+\[
+                         u=(E^2\tau)^{1/3}.
+\]
+While $u>d$, change the point as in Section~\ref{sec:move}.
+This is possible since $\tau\le d$ implies $E>d$.
+After the move the new $u$ is at most the old $d$.
+If $d$ has decreased, test the condition again.
+Every move decreases $E$ strictly and adds no weight.
+
+Fix $0<\eta<1$. At a stage with $d>0$ and $u\le d$, put
+$M_d=\binom{E+d}{2d}$ and choose a large integer $m$ and
+\[
+          l=\left\lceil
+           \frac{(1-\eta)m(d!)^{1/d}}{M_d^{1/d}R_d}
+              \right\rceil .
+\]
+\lead{Choosing a nonzero class}
+Write $\beta_d=M_d^{1/d}/(d!)^{1/d}$. For any $1-\eta<\rho<1$,
+\[
+ M_d\binom{l+d-1}{d}
+ \le \big(\beta_d(l+d-1)\big)^d
+ \le \left(\frac{(1-\eta)m}{R_d}+\beta_d d\right)^d
+ < \left(\frac{\rho m}{R_d}\right)^d
+\]
+once $m>\beta_d dR_d/(\rho-1+\eta)$. The last quantity is at most the
+available dimension for all sufficiently large $m$ by the cube covering
+above. The choices of $q$ and $m$ need only work at the current step.
+
+Let $L_m$ be the span in the fraction field in Section~\ref{sec:rank}.
+There is a linear map
+\[
+ L_m\longrightarrow\mathcal R/(\mathfrak p+\mathfrak m_x^l),
+ \qquad [F]\longmapsto [F]\bmod(\mathfrak p+\mathfrak m_x^l).
+\]
+All coordinates are units in the target, since their constant terms at
+$x$ are nonzero and the maximal ideal is nilpotent there. Clearing
+negative powers thus proves the map is well-defined on classes.
+By \eqref{jetbound} its kernel contains a nonzero class. Choose any
+representative $F$ supported in $mP$. Only in local computations do
+we clear its negative powers, preserving the original support for
+Section~\ref{sec:fourier}.
+
+Set $s=m\,c_x(\psi;\log|F|)$ and $\psi'=\psi+(s/m)\log|F|$.
+By the choice of $F$ and Lemma~\ref{lem:cost}, $0<s<\infty$.
+At this endpoint $F$ has zero remaining threshold.
+After clearing powers it belongs to the new prime, so $d'<d$.
+Keeping $E$ fixed, we have
+\[
+       \tau'+sl/m\le\tau,\qquad
+       E^2(\tau-\tau')=u^3-(u')^3\le3d^2(u-u').
+\]
+The first inequality is Lemma~\ref{lem:cost} at the new radial
+threshold. For the second, factor the difference of cubes and use
+$0\le u'\le u\le d$. To estimate the remaining binomial coefficient,
+the term $k^k/k!$ in the exponential series gives
+$k!\ge(k/\mathrm e)^k$. Thus
+\[
+ M_d^{1/d}\le\left(\frac{\mathrm e(E+d)}{2d}\right)^2
+             \le(\mathrm e E/d)^2.
+\]
+Together with the lower bound on $l$, these give
+\begin{equation}\label{price}
+ s\le\frac{M_d^{1/d}}{1-\eta}(\tau-\tau')\frac{R_d}{(d!)^{1/d}}
+   \le\frac{3\mathrm e^2}{1-\eta}
+                       (u-u')\frac{R_d}{(d!)^{1/d}} .
+\end{equation}
+
+\lead{A finite sum for the remaining cost}
+Both $d$ and $E$ are nonincreasing. Every step reduces at least one
+strictly, so there are at most $n$ moves and $n$ additions.
+At termination $d=0$ and $\tau=0$. For $1\le i\le n$ put
+\[
+ A_i=\max_{i\le d\le n}\frac{R_d}{(d!)^{1/d}},\qquad
+ p_i(t)=\min\{1,\max\{0,t-i+1\}\},\qquad
+ B(t)=\sum_{i=1}^n p_i(t) A_i .
+\]
+Here $p_i(t)$ is the length of $(0,t]\cap(i-1,i]$.
+Writing it as $(t-i+1)_+-(t-i)_+$ shows that $\sum_i p_i(t)=t$
+for $0\le t\le n$. In an addition the terms
+$p_i(u)-p_i(u')$ are nonnegative and vanish for $i>d$.
+Hence
+\[
+ B(u)-B(u')\ge (u-u')\frac{R_d}{(d!)^{1/d}}.
+\]
+A move has zero cost and cannot increase $B$. Starting at $u=n$ and
+ending at zero, summation of \eqref{price} yields
+\begin{equation}\label{cost}
+ S=\sum_j s_j\le\frac{3\mathrm e^2}{1-\eta}
+          \sum_{i=1}^n\max_{i\le d\le n}\frac{R_d}{(d!)^{1/d}} .
+\end{equation}
+
+\heading{From the final point to a Fourier frequency}\label{sec:fourier}
+The procedure stops with $d=0$, hence $\tau=0$. At the last point
+$x$ the weight is $\psi=\sum_j(s_j/m_j)\log|F_j|$.
+We show directly that every real translate of $SP$ meets $\ZZ^n$.
+
+Fix $b\in\RR^n$ and $0<\epsilon\le1$. For some $0<\theta<\epsilon$,
+$(1-\theta)\psi+\epsilon\log\|z-x\|_2$ fails the integrability test
+at $x$. Otherwise closedness as $\theta\downarrow0$ contradicts
+$\tau=0$. Write $\ell(z)=(\log|z_i|)_i$ and let $\mathbf 1$ be the all-ones vector. The weight
+\[
+ \varphi(z)=2(1-\theta)\psi(z)+2\epsilon\log\|z-x\|_2+
+                       2\langle b+\mathbf1,\ell(z)\rangle
+\]
+has $e^{-\varphi}$ nonintegrable at $x$, since its last term is
+bounded near $x$. On a punctured neighborhood $e^{-\varphi}$ is
+locally integrable because $(1-\theta)\psi\in\mathcal D_x$.
+
+We may first shift $b$ by an integral vector, since the final
+lattice-point claim is invariant under such a shift. Write
+$F_j=z^{-a_j}P_j$ with polynomial $P_j$ and $a_j\ge0$ coordinatewise.
+Take the shift large enough that
+$b+\mathbf1-\sum_j(s_j/m_j)a_j\ge0$ coordinatewise, independently
+of $\theta$. Then $\varphi$ extends as a sum of nonnegative
+multiples of logarithms of polynomial norms on all of $\CC^n$.
+Choose a smooth cutoff $\chi$ equal to one near $x$, supported
+compactly in the neighborhood in $T$. Apply \eqref{L2} on $\CC^n$
+to $\bp\chi$ with weight $\varphi$. Its support avoids $x$,
+so the right hand side is finite. We obtain $u$ with
+\[
+ \bp u=\bp\chi,\qquad
+ \int_T |u|^2 e^{-\varphi}(1+\|z\|_2^2)^{-\epsilon}\,dV(z)<\infty .
+\]
+Near $x$ the function $u$ is holomorphic. Nonintegrability forces
+$u(x)=0$. Thus $H=\chi-u$ is holomorphic on $T$ and $H(x)=1$.
+Outside the support of $\chi$ it satisfies the same integral bound.
+
+Write $z_i=e^{y_i+\mathrm i t_i}$. The Jacobian
+$e^{2\langle\mathbf1,y\rangle}$ cancels the shift by $\mathbf1$.
+Let $\Delta_n=\operatorname{conv}(0,e_1,\ldots,e_n)$ and write
+$h_A$ for a support function. Since $|F_j(z)|\le C_j e^{m_j h_P(y)}$
+and both $\|z-x\|_2^2$ and $1+\|z\|_2^2$ are at most
+$C_x e^{2h_{\Delta_n}(y)}$, we have, for large $R$,
+\[
+ \int_{\|y\|_2>R}\int_{[0,2\pi]^n}
+ |H(e^{y+\mathrm i t})|^2 e^{-2 h_A(y)}\,dt\,dy<\infty,\qquad
+ A=b+(1-\theta)SP+2\epsilon\Delta_n .
+\]
+By the Cauchy--Riemann equations the Fourier coefficient at $v\in\ZZ^n$
+is $c_v e^{\langle v,y\rangle}$. Indeed, differentiation of the
+coefficient under the integral sign in $y_i$ is $-\mathrm i$ times
+differentiation of the integrand $H$ in $t_i$. Integration by parts
+on the circle therefore multiplies the coefficient by $v_i$. Some $c_v$ is nonzero, so Parseval gives
+\[
+          \int_{\|y\|_2>R}e^{2(\langle v,y\rangle-h_A(y))}\,dy<\infty .
+\]
+The integrand is bounded on compact sets, so the full integral is finite.
+If $v\notin A$, strict separation gives a vector $p$ and $\delta>0$
+with $\langle v-a,p\rangle\ge\delta$ for all $a\in A$. On the translated
+cube $y=tp+u$, $u\in[0,1]^n$, compactness gives a constant $C$ with
+\[
+ \langle v,y\rangle-h_A(y)
+ =\inf_{a\in A}\langle v-a,y\rangle\ge t\delta-C \qquad(t>0).
+\]
+The integral over this single unit cube grows without bound as
+$t\to\infty$, a contradiction. Thus $v\in A$.
+Write $v=b+(1-\theta)Sp+2\epsilon q$ for some $p\in P$ and
+$q\in\Delta_n$. Since $(1-\theta)p\in P$, the distance from $b$ to
+$\ZZ^n-SP$ is at most $2\epsilon$. The latter set is closed, being
+the sum of a closed set and a compact set. Letting $\epsilon$ decrease
+to zero gives a point of $\ZZ^n$ in $b+SP$. Taking
+$b=-y$ gives $y\in\ZZ^n+SP$ for every $y$. Thus $\mu(\Lambda,K)=\mu(\ZZ^n,P)\le S$. Letting $\eta\downarrow0$ in \eqref{cost} proves Theorem~\ref{thm:all}.
+
+\appendix
+\heading{Integrability by successive real integrations}\label{app:fubini}
+
+We give the details because the movement argument needs a straight
+boundary segment and a common neighborhood. A one-dimensional
+root comparison also occurs in the integral estimates of
+Phong and Sturm \cite[\S2]{PS}. Here we only need finiteness.
+A semialgebraic set is specified by a finite Boolean combination of
+real polynomial sign conditions. Functions with such graphs are
+called semialgebraic. Complex polynomials are treated in real and
+imaginary coordinates.
+
+\begin{lemma}\label{lem:real}
+On a bounded semialgebraic domain, for positive semialgebraic factors
+$f_i$ finite almost everywhere, finiteness of
+$\int\prod_i f_i^{a_i}$ is specified by finitely many strict affine
+inequalities in the real exponents. In a family described by fixed
+polynomial sign tests with real parameters, these inequalities can
+be selected from one finite list.
+Consequently for a germ the same ball works for all locally
+integrable exponents. Moreover, if the integrand is locally integrable
+off the zero set of a polynomial $b\ne0$ in a neighborhood, multiplying
+it by $|b|^{2N}$ makes it locally integrable for some integer $N$.
+\end{lemma}
+
+\begin{proof}
+\emph{Sign tests.}
+Here are details of the elimination used below. For finitely many
+polynomials in the last variable, separate cases by degrees and discard
+identically zero polynomials after recording their signs.
+To decide which sign patterns occur it suffices to test at the
+real roots of their product, at the real roots of its derivative
+between roots, and at both extremes. This follows from continuity
+and Rolle's theorem. Constants need only the extreme tests.
+For testing at roots of a polynomial take its square-free part $P$
+by the Euclidean algorithm, branching on zero coefficients.
+For each product $Q$ of test polynomials with exponents $0,1,2$,
+the signature of the real symmetric matrix
+\[
+      \left(\sum_{P(\xi)=0}Q(\xi)\xi^{i+j}\right)_{0\le i,j<\deg P}
+\]
+is the sum of the signs of $Q$ over the real roots of $P$.
+Indeed Vandermonde evaluation is invertible, with each nonreal
+conjugate pair contributing a real form of signature zero.
+The entries are rational functions of the coefficients by Newton
+sums. Symmetric elimination computes the signature by sign tests
+(if needed, use a sum of two basis vectors as pivot).
+The signs $-1,0,1$ have an invertible evaluation matrix on
+$1,t,t^2$, so the resulting sums determine all pattern counts.
+This proves closure under projections, and under ordered choices of
+real or complex roots, using only finitely many sign tests.
+Null sets can be ignored in the integrations. A sign-defined set
+with empty interior lies in a finite union of polynomial zero sets,
+after identically zero tests have been removed.
+
+\emph{Eliminating one real variable.}
+A positive semialgebraic function is piecewise comparable to a rational
+power of the absolute value of a quotient of polynomials.
+Indeed its graph satisfies a nonzero polynomial equation in its value
+$Y$, piecewise, since a point with only strict tests would be open in
+the vertical direction. Discard identically zero coefficients in
+each fiber. In $\sum_j p_j(x)Y^j=0$ a largest term in modulus has
+another within a factor equal to the number of other terms.
+Compare these two terms and partition by the chosen pair.
+Thus up to constants for each fixed exponent it suffices to integrate
+powers of absolute values of polynomials.
+
+Factor them in the last real variable over $\CC$.
+In each bounded interval of integration insert all real parts of
+roots lying in the interval and split each remaining interval at its
+midpoint. On either half let $s$ denote distance to the nearer
+endpoint $b_0$ of the interval before the bisection.
+For every root $\xi$, distance to $\xi$ is comparable to
+$\max(s,|b_0-\xi|)$. Indeed the real part lies outside that open interval,
+so distance is at least $s$, and the triangle inequality gives the
+remaining comparison. Split further at the numbers $|b_0-\xi|$.
+On each piece the integrand is comparable to
+$A(x)s^\beta$ on $L(x)<s<U(x)$, where $A$ is a product of powers
+of positive semialgebraic functions of the other variables.
+All exponents are affine in the original list. The endpoints, ordered
+roots and all partitions use the sign tests just described.
+
+For $L=0$ we require $\beta+1>0$ and keep $AU^{\beta+1}$.
+For $0<L<U<2L$ keep $A(U-L)U^\beta$.
+For $U\ge2L>0$ keep $A(L^{\beta+1}+U^{\beta+1})$.
+In the last case this is a lower bound up to a fixed factor,
+and an upper bound up to a fixed factor times $1+\log(U/L)$.
+By induction in the remaining variables
+the simultaneous domain of finiteness of the retained terms is open
+in all their exponents, treating $L$ and $U$ as independent factors.
+Hence a sufficiently small power of $U/L$ can be absorbed.
+The induction starts with no integration variables. Pieces with
+null base impose no conditions. This proves the strict inequalities.
+All branching and degrees are bounded by the original finite data.
+For fixed parameters some pieces disappear or degrees drop, leaving
+only finitely many possible lists.
+
+\emph{Locality and damping.}
+Apply the family assertion to balls shrinking to the point.
+Their exponent regions increase through finitely many possibilities
+and eventually stabilize. For damping let $B$ be a smaller closed
+ball and $F$ the integrand. Consider
+\[
+ \int_0^{s_0}s^{p-1}\int_{B\cap\{|b|>s\}}F\,dV\,ds .
+\]
+The inner integral is finite for each $s>0$ by compactness and local
+integrability. In the preceding elimination leave $s$ last.
+All zero-endpoint tests in the other variables hold on every
+positive-measure piece, since failure would give a divergent lower
+bound for a positive-measure set of fixed $s$. The remaining finite
+list of terms consists of $s^{p-1}$ times powers of positive
+semialgebraic functions of $s$. Near zero these functions are
+comparable to powers of $s$ by the same polynomial comparison.
+Thus for small $s_0$ all last integrals converge for sufficiently
+large $p$, and the induction absorbs the logarithms. Tonelli gives
+integrability with factor $\min(s_0,|b|)^p$. Take $2N\ge p$.
+\end{proof}
+
+\heading{The Euclidean weighted estimate}\label{app:estimate}
+We prove \eqref{L2} and its variant for Lemma~\ref{lem:max}.
+For the general method see
+\cite[Chapter VIII, \S6]{Dem}. All coefficient norms below are
+Euclidean and the volume element is Lebesgue measure.
+
+\lead{Integration by parts}
+On $\CC^k$ put $\partial_i=(\partial_{x_i}-\mathrm i\partial_{y_i})/2$,
+$\bar\partial_i=\overline{\partial_i}$ and $D=\bp$.
+For a smooth real weight $\varphi$ use the measure $e^{-\varphi}dV$.
+On a compactly supported smooth $(0,1)$-form $u=(u_i)$ the
+adjoint is $D^*u=-\sum_i\delta_i u_i$ with
+$\delta_i f=\partial_i f-(\partial_i\varphi)f$. Expanding the
+squares of $\bar\partial_i u_j-\bar\partial_j u_i$ for $i<j$ gives
+\[
+ |Du|^2=\sum_{i,j}|\bar\partial_i u_j|^2
+     -\sum_{i,j}\bar\partial_i u_j\overline{\bar\partial_j u_i}.
+\]
+For $\|D^*u\|^2$ integrate by parts twice, using
+$[\bar\partial_i,\delta_j]=-\partial_j\bar\partial_i\varphi$.
+The mixed terms cancel, leaving
+\[
+ \|Du\|^2+\|D^*u\|^2
+ =\int \left(\sum_{i,j}|\bar\partial_i u_j|^2+
+ \sum_{i,j}(\partial_i\bar\partial_j\varphi)u_i\overline{u_j}\right)
+ e^{-\varphi}dV .
+\]
+If the complex Hessian of $\varphi$ is at least $b(z)$ times the
+identity, $b(z)>0$, it follows that
+\begin{equation}\label{basic}
+        \|Du\|^2+\|D^*u\|^2\ge\int b(z)|u|^2e^{-\varphi}dV .
+\end{equation}
+
+\lead{Duality}
+Take the maximal distributional domain of $D$ at every degree.
+The inequality extends to the simultaneous domains of $D$ and
+$D^*$. Indeed first multiply by smooth radial cutoffs equal to one on
+larger and larger balls, with first derivatives tending uniformly to
+zero. The product rule gives convergence in the graph norms.
+On each compact set mollification then gives the required smooth
+approximations. The derivative coefficients are constant and the
+remaining coefficients smooth, so their commutators with mollification
+tend to zero in $L^2$. The same approximation for $D$ alone identifies
+the distributional adjoint with the Hilbert adjoint.
+
+For a closed $(0,1)$-form $a$, project $u$ in the domain of $D^*$
+onto $\ker D$ in degree one, denoting the projection by $u_0$.
+Then $D^*u_0=D^*u$ because $\operatorname{im} D\subseteq\ker D$.
+Cauchy--Schwarz and \eqref{basic} give
+\[
+ |\langle u,a\rangle|=|\langle u_0,a\rangle|
+ \le \|D^*u\|\left(\int |a|^2 b^{-1}e^{-\varphi}dV\right)^{1/2}.
+\]
+Riesz representation on the closure of the range of $D^*$ gives a
+solution of $Df=a$ with the indicated norm bound. For \eqref{L2}
+use the weight $\varphi+\epsilon\log(1+\|z\|_2^2)$.
+The added term has smallest Hessian eigenvalue
+$\epsilon/(1+\|z\|_2^2)^2$.
+
+\lead{Regularization}
+Weights used here have smooth decreasing approximations with
+nonnegative complex Hessian. Add $\nu>0$ inside logarithms of
+squared norms and replace a maximum by
+$\nu\log(e^{u/\nu}+e^{v/\nu})$. The Hessian assertion follows
+from the chain rule and Cauchy--Schwarz.
+As $\nu\downarrow0$ the solutions are bounded in each earlier
+weighted space. Take weak limits diagonally and use monotone
+convergence to recover the original estimate. The equation passes
+to the limit in distributions. In degree zero we use the fact that
+a locally square integrable distributional solution of $Df=0$ is
+holomorphic, by mollification and the mean value bound.
+
+\lead{A ball times the complex line}
+For Lemma~\ref{lem:max} the data $D\chi(t)$ are closed on all of
+$\CC^{n+1}$ and supported in a bounded $t$-annulus.
+To each regularized weight add $M\,p(\|z-x\|_2^2-r_0^2)$, where
+$r_0$ is smaller than the given radius and $p$ is smooth, convex,
+zero for nonpositive arguments and strictly increasing with at least
+linear growth thereafter. This term has nonnegative complex Hessian.
+For fixed $\nu$ all regularized polynomial logarithms are bounded
+below. Choose $M$ large enough to make the integral on the right
+of \eqref{L2} outside the given ball less than $\nu$. On the smaller
+ball times $\CC$ the extra term vanishes. Use the preceding weak limit.
+
+\heading{Lean verification}\label{app:lean}
+The accompanying Lean~4 development proves Theorem~\ref{thm:all}
+for every positive dimension. The entry points in
+\href{https://github.com/Hugin-Hilbert/flatness-conjecture-lean/blob/main/Flatness/Elementary.lean}{\texttt{Flatness/Elementary.lean}}
+are \texttt{Flatness.LRR.rank} for \eqref{main},
+\texttt{Flatness.LRR.constants} for the two pairs of bounds, and
+\texttt{Flatness.LRR.growth} for their orders of growth.
+They require no additional analytic or geometric hypotheses.
+
+\lead{Lattices and constants}
+A basis identifies the lattice with $\ZZ^n$. Lean proves that every
+full-rank Euclidean lattice admits such a basis and verifies both
+directions of \eqref{dictionary}, including the covolume factor.
+It also proves attainment of the covering radius and width, and
+identifies the two suprema with their coordinate versions. For the
+volume product in Section~1, Lean uses the stronger lower bound
+$4^d/d!$ from the symmetric Mahler proof in
+\href{https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/Analysis/Mahler}{\texttt{openai/math}}.
+The paper needs only $\pi^d/d!$.
+
+\lead{Local estimates}
+For the uses of Lemma~\ref{lem:real}, Lean groups the values of
+the factors into intervals $(e^{-m-1},e^{-m}]$ after normalization.
+\href{https://github.com/jbaelaw/tarski-seidenberg-lean-20261011/tree/994053f73b57405cff423f7efb9406aa71e5b321}{Real quantifier elimination} and bounds on successive fiber lengths
+reduce convergence to strict decay along finitely many integer
+directions. The same directions give the damping assertion.
+The weighted estimate \eqref{L2} follows from an adaptation of the
+\href{https://github.com/amardeepsarkar/Catlin}{Catlin} and
+\href{https://github.com/amardeepsarkar/CConvexGromov}{CConvexGromov}
+formalizations to allow a variable exponent $\epsilon$.
+Lean uses $\epsilon=1$ on the auxiliary complex line and lets
+$\epsilon$ decrease to zero in Section~\ref{sec:fourier}. For the
+compactly supported data in Section~\ref{sec:jets}, the original
+estimate with decay $(1+\|z\|_2^2)^{-2}$ suffices.
+The theorem \texttt{Flatness.local\_data}
+combines these estimates. The remaining arguments prove the
+dimension drop, the sum in \eqref{main}, and the passage from an
+integrable Fourier mode to a covering.
+
+\lead{Checking the proof}
+The \href{https://github.com/Hugin-Hilbert/flatness-conjecture-lean}{repository}
+includes a guide to the proof and the revisions of all dependencies.
+Run \texttt{make check} to build and audit the declarations, and
+\texttt{make replay} to replay the proof modules in the Lean kernel
+over the imported library environment.
+
+\clearpage
+\begingroup
+\small
+\begin{thebibliography}{[LRR]}
+\setlength{\itemsep}{1pt}
+\bibitem[AI]{AI} F.~Ambro and A.~Ito.
+\href{https://arxiv.org/abs/1901.09341}{Successive minima of line bundles}.
+\emph{Advances in Mathematics} 365 (2020), 107210, \S5.
+\bibitem[D]{Dem} J.-P.~Demailly.
+\href{https://people.math.harvard.edu/~demarco/Math274/Demailly_ComplexAnalyticDiffGeom.pdf#page=379}{\emph{Complex Analytic and Differential Geometry}}.
+Chapter VIII, Theorem 6.9.
+\bibitem[GL]{GL} L.~Ghidelli and J.~Lacini.
+\href{https://doi.org/10.1112/plms.12591}{Logarithmic bounds on Fujita's conjecture}.
+\emph{Proc. London Math. Soc.} 128 (2024), e12591.
+\bibitem[K]{Kup} G.~Kuperberg.
+\href{https://arxiv.org/pdf/math/0610904#page=2}{From the Mahler conjecture to Gauss linking integrals}.
+Corollary 1.6.
+\bibitem[LRR]{LRR} B.~Letwin, V.~Reis and T.~Rothvoss.
+\href{https://arxiv.org/abs/2610.29238v2}{Strongly log-concave measures and lattices}.
+Preprint, arXiv:2610.29238v2, 2026.
+\bibitem[PS]{PS} D.~H.~Phong and J.~Sturm.
+\href{https://annals.math.princeton.edu/articles/11641}{Algebraic estimates, stability of local zeta functions, and uniform estimates for distribution functions}.
+\emph{Annals of Mathematics} 152 (2000), 277--329.
+\bibitem[RR]{RR} V.~Reis and T.~Rothvoss.
+\href{https://arxiv.org/pdf/2303.14605v5#page=3}{The subspace flatness conjecture and faster integer programming}.
+arXiv:2303.14605v5, Conjecture~1.
+\end{thebibliography}
+\endgroup
+\end{document}

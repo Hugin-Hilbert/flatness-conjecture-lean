@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this formalization or accompanying paper, please cite it as below."
+type: software
+title: "CConvexGromov: Axiom-Free Lean 4 Formalization of Gromov Hyperbolicity, Finite Type, and Subellipticity on C-Convex Domains"
+authors:
+  - family-names: "Sarkar"
+    given-names: "Amar Deep"
+    affiliation: "School of Basic Sciences, Indian Institute of Technology Bhubaneswar, Odisha, India"
+    email: "amar@iitbbs.ac.in"
+version: "1.0.0"
+date-released: "2026-11-28"
+license: "Apache-2.0"
+repository-code: "https://github.com/amardeepsarkar/CConvexGromov"
+url: "https://amardeepsarkar.github.io/CConvexGromov/"
+keywords:
+  - "several complex variables"
+  - "C-convex domains"
+  - "Gromov hyperbolicity"
+  - "Kobayashi metric"
+  - "finite type"
+  - "dbar-Neumann problem"
+  - "subelliptic estimates"
+  - "Lean 4"
+  - "formalization"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Sarkar"
+      given-names: "Amar Deep"
+  title: "Gromov hyperbolicity, finite type, and subellipticity on C-convex domains"
+  year: 2026
+  identifiers:
+    - type: other
+      value: "arXiv:2610.10445"
+      description: "arXiv preprint"
+  url: "https://arxiv.org/abs/2610.10445"
