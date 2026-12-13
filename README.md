@@ -26,7 +26,7 @@ $$
 R_*\le\mu(\Lambda,K)\le 3e^2\sum_{i=1}^n\max_{i\le d\le n}\frac{R_d}{(d!)^{1/d}}.
 $$
 
-* The subspace flatness constant $C_{\mathrm{KL}}(n)$ is the supremum of $\mu/R_*$. Each summand is at most $eR_*/i$.
+* The subspace flatness constant $C_{\mathrm{KL}}(n)$ is the supremum of $\mu/R_{\ast}$. Each summand is at most $eR_{\ast}/i$.
 * The flatness constant $\mathrm{Flt}(n)$ is the supremum of the minimum width in a nonzero dual lattice direction, over bodies whose **interior** contains no lattice point. Each summand is at most $8/(\pi w_\Lambda(K))$, and such a body has $\mu\ge1$.
 
 The notation follows [Letwin, Reis and Rothvoss](https://arxiv.org/pdf/2610.29238v2#page=4). For the logarithmic formulation and the connection with integer programming, see [Reis and Rothvoss, Conjecture 1](https://arxiv.org/pdf/2303.14605v5#page=3). The results here are geometric existence theorems.
