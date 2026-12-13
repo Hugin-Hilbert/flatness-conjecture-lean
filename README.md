@@ -16,7 +16,7 @@ Here $H_n=\sum_{i=1}^n 1/i$. The statements apply to every full-rank lattice $\L
 Write $\mu(\Lambda,K)$ for the least dilation $r$ such that $\Lambda+rK$ covers space. For each nonzero subspace $W$ for which the orthogonal projection $\Pi_W\Lambda$ is a lattice, put
 
 $$
-R_W=\left(\frac{\det(\Pi_W\Lambda)}{\operatorname{Vol}_{\dim W}(\Pi_W K)}\right)^{1/\dim W},
+R_W=\left(\frac{\det(\Pi_W\Lambda)}{\mathrm{Vol}_{\dim W}(\Pi_W K)}\right)^{1/\dim W},
 \qquad R_d=\sup_{\dim W=d}R_W,\qquad R_*=\sup_W R_W.
 $$
 
